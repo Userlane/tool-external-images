@@ -46,9 +46,6 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # Needed to tell whether this push edited the image's Dockerfile.
-          fetch-depth: 0
       - name: Login to Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
@@ -66,29 +63,26 @@ jobs:
         env:
           target: ${{ env.repository }}/${{ matrix.image }}:${{ env.tag }}
           dockerfile: ${{ matrix.image }}/Dockerfile
-          before: ${{ github.event.before }}
         run: |
           set -euo pipefail
 
-          base=""
-          if [ -n "$before" ] && git cat-file -e "$before^{commit}" 2>/dev/null; then
-            base="$before"
-          elif git cat-file -e "HEAD~1^{commit}" 2>/dev/null; then
-            base="HEAD~1"
-          fi
+          want=$(sha256sum "$dockerfile" | cut -d' ' -f1)
+          published=$(docker buildx imagetools inspect "$target" --format '{{json .Image}}' 2>/dev/null || true)
+          have=$(printf '%s' "$published" | jq -r 'first(..|objects|.Labels?|objects|."dev.userlane.dockerfile-sha256"?|strings) // ""')
 
-          if docker manifest inspect "$target" >/dev/null 2>&1; then
-            if [ -z "$base" ]; then
-              echo "$target exists, but this push has no comparable base: rebuilding."
-            elif [ -z "$(git diff --name-only "$base" "$GITHUB_SHA" -- "$dockerfile")" ]; then
-              echo "$target exists and $dockerfile is unchanged since $base: nothing to do."
-              exit 0
-            else
-              echo "$dockerfile changed since $base: rebuilding $target in place."
-            fi
+          if [ -z "$published" ]; then
+            echo "$target is not published yet: building it."
+          elif [ "$have" = "$want" ]; then
+            echo "$target was built from this exact $dockerfile: nothing to do."
+            exit 0
+          elif [ -n "$have" ]; then
+            echo "$dockerfile changed since $target was built: rebuilding it in place."
+          elif [ "$(grep -cE '^[[:space:]]*[A-Za-z]+[[:space:]]' "$dockerfile")" -eq 1 ]; then
+            echo "$target predates these labels, and $dockerfile only has its FROM line, so the published image already matches it: nothing to do."
+            exit 0
           else
-            echo "$target does not exist yet: building it."
+            echo "$target predates these labels and $dockerfile adds layers the published image cannot have: rebuilding it."
           fi
 
-          docker build -t "$target" "${{ matrix.image }}"
+          docker build --label "dev.userlane.dockerfile-sha256=$want" -t "$target" "${{ matrix.image }}"
           docker push "$target"
