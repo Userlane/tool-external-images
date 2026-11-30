@@ -46,6 +46,9 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Needed to tell whether this push edited the image's Dockerfile.
+          fetch-depth: 0
       - name: Login to Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
@@ -60,13 +63,32 @@ jobs:
           echo "image=$IMAGE" >> $GITHUB_ENV
           echo "tag=$TAG" >> $GITHUB_ENV
       - name: Push container
+        env:
+          target: ${{ env.repository }}/${{ matrix.image }}:${{ env.tag }}
+          dockerfile: ${{ matrix.image }}/Dockerfile
+          before: ${{ github.event.before }}
         run: |
-          echo -e "\e[32m*****\n\e[32mChecking if Image already exists\n\e[32m*****\e[0m"
-          if docker manifest inspect ${{ env.repository }}/${{ matrix.image }}:${{ env.tag }} >/dev/null; then
-            echo "Image already exists."
-            exit 0
-          else
-            docker pull ${{ env.image }}:${{ env.tag }}
-            docker tag ${{ env.image }}:${{ env.tag }} ${{ env.repository }}/${{ matrix.image }}:${{ env.tag }}
-            docker push ${{ env.repository }}/${{ matrix.image }}:${{ env.tag }}          
+          set -euo pipefail
+
+          base=""
+          if [ -n "$before" ] && git cat-file -e "$before^{commit}" 2>/dev/null; then
+            base="$before"
+          elif git cat-file -e "HEAD~1^{commit}" 2>/dev/null; then
+            base="HEAD~1"
           fi
+
+          if docker manifest inspect "$target" >/dev/null 2>&1; then
+            if [ -z "$base" ]; then
+              echo "$target exists, but this push has no comparable base: rebuilding."
+            elif [ -z "$(git diff --name-only "$base" "$GITHUB_SHA" -- "$dockerfile")" ]; then
+              echo "$target exists and $dockerfile is unchanged since $base: nothing to do."
+              exit 0
+            else
+              echo "$dockerfile changed since $base: rebuilding $target in place."
+            fi
+          else
+            echo "$target does not exist yet: building it."
+          fi
+
+          docker build -t "$target" "${{ matrix.image }}"
+          docker push "$target"
