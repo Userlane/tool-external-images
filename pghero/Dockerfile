@@ -1,6 +1,4 @@
 #infra-k8s-base (monitoring/pghero)
-# Not a plain retag: this one must be published with the Build On Demand workflow,
-# since the default workflow pulls and retags and would skip the RUN layer.
 FROM docker.io/ankane/pghero:v4.1.0
 
 RUN set -ex && \
