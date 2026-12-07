@@ -1,4 +1,4 @@
-FROM quay.io/prometheus/busybox-linux-amd64@sha256:a851e9241d003db87121bcca8f940a2f88b367d2969955c517a883173360e887
+FROM quay.io/prometheus/busybox-linux-amd64@sha256:79433dc03e156695f1d02e19a6c380c0e55c9e7cfb610f2eb7fd049dad95e91b
 
 # FROM quay.io/prometheus/busybox-linux-amd64@sha256:86d2c6d3d8550a58ab6b61eda6343e523785bf9e7a99fd5efd3d3159e4a2cfb9
 
