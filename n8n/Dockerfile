@@ -1,4 +1,4 @@
-FROM docker.io/n8nio/n8n:3.5.4
+FROM docker.io/n8nio/n8n:3.6.0
 
 USER root
 
