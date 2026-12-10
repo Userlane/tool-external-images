@@ -6,7 +6,8 @@ RUN set -ex && \
     apk add --no-cache --virtual .build-deps build-base yaml-dev libpq-dev && \
     cd /app && \
     bundle update --conservative \
-        aws-sdk-core bigdecimal erb google-protobuf json marcel pg psych puma websocket-driver && \
+        addressable aws-sdk-core bigdecimal erb google-protobuf json marcel pg psych puma rack \
+        websocket-driver && \
     bundle clean --force && \
     gem cleanup && \
     apk del --no-cache .build-deps && \
