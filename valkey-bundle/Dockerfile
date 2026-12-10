@@ -1,1 +1,1 @@
-FROM valkey/valkey-bundle:9.2.0
+FROM valkey/valkey-bundle:9.2.2

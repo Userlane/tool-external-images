@@ -1,1 +1,1 @@
-FROM docker.io/grafana/alloy:v1.22.0
+FROM docker.io/grafana/alloy:v1.22.1
