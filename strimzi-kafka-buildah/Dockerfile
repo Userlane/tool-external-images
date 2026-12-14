@@ -1,2 +1,2 @@
 # infra-analytics-core
-FROM quay.io/strimzi/buildah:1.3.1
+FROM quay.io/strimzi/buildah:1.4.0
