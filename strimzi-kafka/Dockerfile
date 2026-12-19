@@ -10,4 +10,4 @@
 # FROM quay.io/strimzi/kafka:0.34.0-kafka-3.3.1
 # FROM quay.io/strimzi/kafka:0.34.0-kafka-3.3.2
 # FROM quay.io/strimzi/kafka:1.0.1-kafka-4.1.1
-FROM quay.io/strimzi/kafka:1.0.1-kafka-4.2.0
+FROM quay.io/strimzi/kafka:1.3.1-kafka-4.2.0
