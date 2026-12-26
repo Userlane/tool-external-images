@@ -1,4 +1,4 @@
-FROM clickhouse/clickhouse-server:26.11.19.9
+FROM clickhouse/clickhouse-server:26.12.8.12
 
 #FROM clickhouse/clickhouse-server:26.8.2.7-alpine
 
