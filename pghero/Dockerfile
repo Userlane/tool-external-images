@@ -1,5 +1,5 @@
 #infra-k8s-base (monitoring/pghero)
-FROM docker.io/ankane/pghero:v4.1.0
+FROM docker.io/ankane/pghero:v4.1.1
 
 RUN set -ex && \
     apk upgrade --no-cache && \

@@ -1,1 +1,1 @@
-FROM altinity/clickhouse-operator:0.28.1
+FROM altinity/clickhouse-operator:0.29.0
