@@ -1,1 +1,1 @@
-FROM altinity/metrics-exporter:0.28.1
+FROM altinity/metrics-exporter:0.29.0
